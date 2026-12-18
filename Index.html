@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>मायलन वर्कर्स युनियन - हिशोब व नोंदणी</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Noto Sans Devanagari & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        /* Hide scrollbar on horizontal tab list */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Print Styles */
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; padding-bottom: 0 !important; }
+            .print-shadow-none { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+            main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+            .tab-content { display: block !important; page-break-inside: avoid; margin-bottom: 20px; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 pb-20 md:pb-10">
+
+    <!-- ================= TOP HEADER ================= -->
+    <header class="bg-gradient-to-r from-slate-900 via-blue-900 to-emerald-900 text-white shadow-lg sticky top-0 z-40 no-print">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <!-- Title & Logo -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/20 shrink-0">
+                        <i class="fa-solid fa-handshake-angle text-emerald-300 text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-xl font-bold tracking-wide leading-tight">मायलन वर्कर्स युनियन</h1>
+                        <div class="flex items-center gap-2 text-[11px] sm:text-xs text-blue-100">
+                            <span>Nashik Unit • हिशोब व नोंदणी</span>
+                            <span id="syncStatus" class="inline-flex items-center gap-1 bg-white/10 px-2 py-0.5 rounded-full text-[10px]">
+                                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> जोडत आहे...
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Member Selector (7 Members) & Actions -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex items-center gap-2 bg-white/10 backdrop-blur rounded-xl px-2.5 py-1.5 border border-white/20 flex-1 sm:flex-initial">
+                        <i class="fa-solid fa-user-check text-emerald-300 text-xs"></i>
+                        <select id="activeMemberSelect" onchange="handleActiveMemberChange(this.value)" class="bg-transparent text-white text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer w-full">
+                            <!-- Populated by JS -->
+                        </select>
+                    </div>
+                    <button onclick="exportAllToCSV()" title="CSV डाउनलोड करा" class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 transition text-white px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow">
+                        <i class="fa-solid fa-file-csv"></i>
+                        <span class="hidden sm:inline">CSV रिपोर्ट</span>
+                    </button>
+                    <button onclick="window.print()" title="प्रिंट / PDF" class="bg-white/15 hover:bg-white/25 active:scale-95 transition text-white px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border border-white/20">
+                        <i class="fa-solid fa-print"></i>
+                        <span class="hidden sm:inline">प्रिंट</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Desktop Navigation Tabs -->
+        <nav class="hidden md:block bg-slate-900/40 border-t border-white/10">
+            <div class="max-w-7xl mx-auto px-6 flex items-center gap-1 overflow-x-auto no-scrollbar">
+                <button data-tab="dashboard" onclick="switchTab('dashboard')" class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 transition flex items-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-chart-pie"></i> डॅशबोर्ड
+                </button>
+                <button data-tab="expenses" onclick="switchTab('expenses')" class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 transition flex items-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-receipt"></i> युनियन खर्च
+                </button>
+                <button data-tab="fd" onclick="switchTab('fd')" class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 transition flex items-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-piggy-bank"></i> फिक्स डिपॉझिट (FD)
+                </button>
+                <button data-tab="lawyer" onclick="switchTab('lawyer')" class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 transition flex items-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-scale-balanced"></i> वकील फी
+                </button>
+                <button data-tab="retired" onclick="switchTab('retired')" class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 transition flex items-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-user-clock"></i> निवृत्त कामगार
+                </button>
+                <button data-tab="salaryFee" onclick="switchTab('salaryFee')" class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 transition flex items-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-hand-holding-dollar"></i> पगार युनियन फी
+                </button>
+                <button data-tab="workers" onclick="switchTab('workers')" class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 transition flex items-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-users"></i> कामगार यादी (71)
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ================= MAIN CONTAINER ================= -->
+    <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 space-y-4">
+
+        <!-- Year & Month Filter Bar -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 no-print">
+            <div class="flex items-center gap-2 text-slate-700">
+                <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center"><i class="fa-solid fa-calendar-days"></i></span>
+                <div>
+                    <h2 class="text-xs sm:text-sm font-bold leading-tight">कालावधी फिल्टर (जानेवारी ते डिसेंबर)</h2>
+                    <p class="text-[11px] text-slate-500">सर्व डॅशबोर्ड व नोंदी या फिल्टरनुसार दिसतील</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <select id="filterYear" onchange="renderAll()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-semibold bg-slate-50 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    <option value="ALL">सर्व वर्षे</option>
+                    <option value="2024">2024</option>
+                    <option value="2025">2025</option>
+                    <option value="2026">2026</option>
+                    <option value="2027">2027</option>
+                </select>
+                <select id="filterMonth" onchange="renderAll()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-semibold bg-slate-50 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    <option value="ALL">सर्व महिने (जानेवारी - डिसेंबर)</option>
+                    <option value="1">जानेवारी</option>
+                    <option value="2">फेब्रुवारी</option>
+                    <option value="3">मार्च</option>
+                    <option value="4">एप्रिल</option>
+                    <option value="5">मे</option>
+                    <option value="6">जून</option>
+                    <option value="7">जुलै</option>
+                    <option value="8">ऑगस्ट</option>
+                    <option value="9">सप्टेंबर</option>
+                    <option value="10">ऑक्टोबर</option>
+                    <option value="11">नोव्हेंबर</option>
+                    <option value="12">डिसेंबर</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- ================= TAB 1: DASHBOARD ================= -->
+        <section id="tab-dashboard" class="tab-content space-y-4">
+            <!-- Summary Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-100 print-shadow-none">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-slate-500">एकूण जमा युनियन फी</span>
+                        <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-arrow-trend-up"></i></span>
+                    </div>
+                    <div id="dashTotalIncome" class="text-lg sm:text-2xl font-extrabold text-emerald-700">₹ 0</div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-rose-100 print-shadow-none">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-slate-500">एकूण युनियन खर्च</span>
+                        <span class="w-8 h-8 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center"><i class="fa-solid fa-receipt"></i></span>
+                    </div>
+                    <div id="dashTotalExpense" class="text-lg sm:text-2xl font-extrabold text-rose-700">₹ 0</div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-blue-100 print-shadow-none">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-slate-500">एकूण एफडी रक्कम (FD)</span>
+                        <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center"><i class="fa-solid fa-piggy-bank"></i></span>
+                    </div>
+                    <div id="dashTotalFD" class="text-lg sm:text-2xl font-extrabold text-blue-700">₹ 0</div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-100 print-shadow-none">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-slate-500">वकिलाची वार्षिक फी</span>
+                        <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-scale-balanced"></i></span>
+                    </div>
+                    <div id="dashTotalLawyer" class="text-lg sm:text-2xl font-extrabold text-amber-700">₹ 0</div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-purple-100 print-shadow-none">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-slate-500">निवृत्त कामगार रक्कम</span>
+                        <span class="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center"><i class="fa-solid fa-user-clock"></i></span>
+                    </div>
+                    <div id="dashTotalRetired" class="text-lg sm:text-2xl font-extrabold text-purple-700">₹ 0</div>
+                </div>
+                <div class="bg-gradient-to-br from-slate-900 to-blue-900 text-white rounded-2xl p-4 shadow-md print-shadow-none">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-blue-200">शिल्लक रक्कम (Balance)</span>
+                        <span class="w-8 h-8 rounded-lg bg-white/15 text-emerald-300 flex items-center justify-center"><i class="fa-solid fa-wallet"></i></span>
+                    </div>
+                    <div id="dashBalance" class="text-lg sm:text-2xl font-extrabold text-white">₹ 0</div>
+                    <p class="text-[10px] text-blue-200 mt-1">जमा फी - (खर्च + वकील फी + निवृत्त रक्कम)</p>
+                </div>
+            </div>
+
+            <!-- Member-wise Expense & FD Alerts -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <!-- Member-wise Expense Card -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 print-shadow-none">
+                    <h3 class="text-sm sm:text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-xs"><i class="fa-solid fa-users-gear"></i></span>
+                        ७ सदस्यानुसार खर्च सारांश
+                    </h3>
+                    <div id="memberExpenseSummary" class="space-y-2.5"></div>
+                </div>
+
+                <!-- FD Maturity Alerts Card -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 print-shadow-none">
+                    <h3 class="text-sm sm:text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center text-xs"><i class="fa-solid fa-bell"></i></span>
+                        एफडी परिपक्वता अलर्ट्स (FD Maturity Alerts)
+                    </h3>
+                    <div id="fdAlertsContainer" class="space-y-2.5"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 2: UNION EXPENSES ================= -->
+        <section id="tab-expenses" class="tab-content hidden space-y-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 no-print">
+                <h2 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-receipt"></i></span>
+                    <span id="expFormTitle">युनियन खर्च नोंद करा</span>
+                </h2>
+                <form id="expenseForm" onsubmit="saveExpense(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <input type="hidden" id="expEditId">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">तारीख *</label>
+                        <input type="date" id="expDate" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">कोणी खर्च केला *</label>
+                        <select id="expMember" required class="member-dropdown w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-rose-500 focus:outline-none"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">रक्कम (₹) *</label>
+                        <input type="number" id="expAmount" required min="1" step="0.01" placeholder="उदा. 500" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">खर्चाचा तपशील *</label>
+                        <input type="text" id="expDetails" required placeholder="उदा. मीटिंग चहा-नाश्ता, प्रवास..." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                    </div>
+                    <div class="sm:col-span-2 lg:col-span-3">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">रिमार्क</label>
+                        <input type="text" id="expRemark" placeholder="अतिरिक्त माहिती असल्यास लिहा..." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                    </div>
+                    <div class="flex items-end gap-2">
+                        <button type="submit" id="expSubmitBtn" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition shadow">
+                            <i class="fa-solid fa-floppy-disk mr-1"></i> सेव्ह करा
+                        </button>
+                        <button type="button" id="expCancelBtn" onclick="resetExpenseForm()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2.5 px-3 rounded-xl text-sm">रद्द</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-shadow-none">
+                <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                    <h3 class="text-sm font-bold text-slate-800">खर्चाच्या नोंदी</h3>
+                    <span id="expTableTotal" class="text-xs font-bold bg-rose-100 text-rose-700 px-3 py-1 rounded-full">एकूण: ₹ 0</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left whitespace-nowrap">
+                        <thead class="bg-slate-100 text-slate-700 text-xs uppercase font-bold">
+                            <tr>
+                                <th class="px-3 py-3">अ.क्र.</th>
+                                <th class="px-3 py-3">तारीख</th>
+                                <th class="px-3 py-3">कोणी खर्च केला</th>
+                                <th class="px-3 py-3">तपशील</th>
+                                <th class="px-3 py-3 text-right">रक्कम (₹)</th>
+                                <th class="px-3 py-3">रिमार्क</th>
+                                <th class="px-3 py-3 text-center no-print">क्रिया</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableExpensesBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 3: FIXED DEPOSITS (FD) ================= -->
+        <section id="tab-fd" class="tab-content hidden space-y-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 no-print">
+                <h2 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-piggy-bank"></i></span>
+                    <span id="fdFormTitle">फिक्स डिपॉझिट (FD) नोंद करा</span>
+                </h2>
+                <form id="fdForm" onsubmit="saveFD(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <input type="hidden" id="fdEditId">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">एफडी ची तारीख *</label>
+                        <input type="date" id="fdDate" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">बँक / एफडी नंबर *</label>
+                        <input type="text" id="fdNumber" required placeholder="उदा. SBI - 458921" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">एफडी रक्कम (₹) *</label>
+                        <input type="number" id="fdAmount" required min="1" step="0.01" placeholder="उदा. 100000" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">परिपक्वता तारीख (Maturity) *</label>
+                        <input type="date" id="fdMaturityDate" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">कोणी एंट्री केली *</label>
+                        <select id="fdMember" required class="member-dropdown w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"></select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">रिमार्क</label>
+                        <input type="text" id="fdRemark" placeholder="व्याजदर किंवा शाखा तपशील..." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div class="flex items-end gap-2">
+                        <button type="submit" id="fdSubmitBtn" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition shadow">
+                            <i class="fa-solid fa-floppy-disk mr-1"></i> सेव्ह करा
+                        </button>
+                        <button type="button" id="fdCancelBtn" onclick="resetFDForm()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2.5 px-3 rounded-xl text-sm">रद्द</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-shadow-none">
+                <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                    <h3 class="text-sm font-bold text-slate-800">फिक्स डिपॉझिट (FD) यादी</h3>
+                    <span id="fdTableTotal" class="text-xs font-bold bg-blue-100 text-blue-700 px-3 py-1 rounded-full">एकूण: ₹ 0</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left whitespace-nowrap">
+                        <thead class="bg-slate-100 text-slate-700 text-xs uppercase font-bold">
+                            <tr>
+                                <th class="px-3 py-3">अ.क्र.</th>
+                                <th class="px-3 py-3">एफडी तारीख</th>
+                                <th class="px-3 py-3">बँक / एफडी नं.</th>
+                                <th class="px-3 py-3 text-right">रक्कम (₹)</th>
+                                <th class="px-3 py-3">परिपक्वता तारीख</th>
+                                <th class="px-3 py-3">स्टेटस</th>
+                                <th class="px-3 py-3">कोणी एंट्री केली</th>
+                                <th class="px-3 py-3">रिमार्क</th>
+                                <th class="px-3 py-3 text-center no-print">क्रिया</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableFDBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 4: LAWYER FEE ================= -->
+        <section id="tab-lawyer" class="tab-content hidden space-y-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 no-print">
+                <h2 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-scale-balanced"></i></span>
+                    <span id="lawFormTitle">वकिलाची वार्षिक फी नोंद करा</span>
+                </h2>
+                <form id="lawyerForm" onsubmit="saveLawyerFee(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <input type="hidden" id="lawEditId">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">तारीख *</label>
+                        <input type="date" id="lawDate" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">वर्ष *</label>
+                        <input type="text" id="lawYear" required placeholder="उदा. 2026" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">वकिलाचे नाव *</label>
+                        <input type="text" id="lawName" required placeholder="अ‍ॅड. ..." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">रक्कम (₹) *</label>
+                        <input type="number" id="lawAmount" required min="1" step="0.01" placeholder="उदा. 25000" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">कोणी दिली *</label>
+                        <select id="lawMember" required class="member-dropdown w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none"></select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">रिमार्क</label>
+                        <input type="text" id="lawRemark" placeholder="चेक / ऑनलाईन पेमेंट तपशील..." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                    </div>
+                    <div class="flex items-end gap-2">
+                        <button type="submit" id="lawSubmitBtn" class="flex-1 bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition shadow">
+                            <i class="fa-solid fa-floppy-disk mr-1"></i> सेव्ह करा
+                        </button>
+                        <button type="button" id="lawCancelBtn" onclick="resetLawyerForm()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2.5 px-3 rounded-xl text-sm">रद्द</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-shadow-none">
+                <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                    <h3 class="text-sm font-bold text-slate-800">वकिलाच्या फी च्या नोंदी</h3>
+                    <span id="lawTableTotal" class="text-xs font-bold bg-amber-100 text-amber-700 px-3 py-1 rounded-full">एकूण: ₹ 0</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left whitespace-nowrap">
+                        <thead class="bg-slate-100 text-slate-700 text-xs uppercase font-bold">
+                            <tr>
+                                <th class="px-3 py-3">अ.क्र.</th>
+                                <th class="px-3 py-3">तारीख</th>
+                                <th class="px-3 py-3">वर्ष</th>
+                                <th class="px-3 py-3">वकिलाचे नाव</th>
+                                <th class="px-3 py-3 text-right">रक्कम (₹)</th>
+                                <th class="px-3 py-3">कोणी दिली</th>
+                                <th class="px-3 py-3">रिमार्क</th>
+                                <th class="px-3 py-3 text-center no-print">क्रिया</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableLawyerBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 5: RETIRED WORKER BENEFIT ================= -->
+        <section id="tab-retired" class="tab-content hidden space-y-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 no-print">
+                <h2 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center"><i class="fa-solid fa-user-clock"></i></span>
+                    <span id="retFormTitle">निवृत्त कामगार रक्कम नोंद करा</span>
+                </h2>
+                <form id="retiredForm" onsubmit="saveRetired(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <input type="hidden" id="retEditId">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">तारीख *</label>
+                        <input type="date" id="retDate" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">निवृत्त कामगाराचे नाव (७१ कामगारांच्या यादीतून निवडा) *</label>
+                        <div class="space-y-2">
+                            <select id="retWorkerSelect" onchange="handleRetiredWorkerSelect(this.value)" class="worker-select-dropdown w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-purple-500 focus:outline-none"></select>
+                        <p class="text-xs text-slate-500 mt-0.5">एकूण ७१ अधिकृत कामगारांची यादी</p>
+                    </div>
+                    <span id="workersCountBadge" class="text-xs font-bold bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full border border-indigo-200 self-start sm:self-auto">एकूण: 71 कामगार</span>
+                </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">दिलेली रक्कम (₹) *</label>
+                        <input type="number" id="retAmount" required min="1" step="0.01" placeholder="उदा. 10000" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">कोणी नोंद केली *</label>
+                        <select id="retMember" required class="member-dropdown w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-purple-500 focus:outline-none"></select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">रिमार्क</label>
+                        <input type="text" id="retRemark" placeholder="सत्कार समारंभ किंवा चेक तपशील..." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                    </div>
+                    <div class="flex items-end gap-2">
+                        <button type="submit" id="retSubmitBtn" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition shadow">
+                            <i class="fa-solid fa-floppy-disk mr-1"></i> सेव्ह करा
+                        </button>
+                        <button type="button" id="retCancelBtn" onclick="resetRetiredForm()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2.5 px-3 rounded-xl text-sm">रद्द</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-shadow-none">
+                <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                    <h3 class="text-sm font-bold text-slate-800">निवृत्त कामगार रक्कम यादी</h3>
+                    <span id="retTableTotal" class="text-xs font-bold bg-purple-100 text-purple-700 px-3 py-1 rounded-full">एकूण: ₹ 0</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left whitespace-nowrap">
+                        <thead class="bg-slate-100 text-slate-700 text-xs uppercase font-bold">
+                            <tr>
+                                <th class="px-3 py-3">अ.क्र.</th>
+                                <th class="px-3 py-3">तारीख</th>
+                                <th class="px-3 py-3">कामगाराचे नाव</th>
+                                <th class="px-3 py-3 text-right">रक्कम (₹)</th>
+                                <th class="px-3 py-3">कोणी नोंद केली</th>
+                                <th class="px-3 py-3">रिमार्क</th>
+                                <th class="px-3 py-3 text-center no-print">क्रिया</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableRetiredBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 6: SALARY DEDUCTION UNION FEE ================= -->
+        <section id="tab-salaryFee" class="tab-content hidden space-y-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 no-print">
+                <h2 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-hand-holding-dollar"></i></span>
+                    <span id="salFormTitle">पगार युनियन फी जमा नोंद करा</span>
+                </h2>
+                <form id="salaryFeeForm" onsubmit="saveSalaryFee(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <input type="hidden" id="salEditId">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">तारीख *</label>
+                        <input type="date" id="salDate" onchange="autoSetMonth('salDate', 'salMonth')" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">महिना (जानेवारी - डिसेंबर) *</label>
+                        <select id="salMonth" required class="month-dropdown w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">कामगार निवडा (ऐच्छिक)</label>
+                        <select id="salWorkerSelect" onchange="handleSalaryWorkerSelect(this.value)" class="worker-select-dropdown w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">जमा रक्कम (₹) *</label>
+                        <input type="number" id="salAmount" required min="1" step="0.01" placeholder="उदा. 45000" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">कोणी नोंद केली *</label>
+                        <select id="salMember" required class="member-dropdown w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"></select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">रिमार्क</label>
+                        <input type="text" id="salRemark" placeholder="सर्व कामगार / बँक जमा तपशील..." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                    <div class="flex items-end gap-2">
+                        <button type="submit" id="salSubmitBtn" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition shadow">
+                            <i class="fa-solid fa-floppy-disk mr-1"></i> सेव्ह करा
+                        </button>
+                        <button type="button" id="salCancelBtn" onclick="resetSalaryForm()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2.5 px-3 rounded-xl text-sm">रद्द</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-shadow-none">
+                <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                    <h3 class="text-sm font-bold text-slate-800">पगार युनियन फी जमा नोंदी</h3>
+                    <span id="salTableTotal" class="text-xs font-bold bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full">एकूण: ₹ 0</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left whitespace-nowrap">
+                        <thead class="bg-slate-100 text-slate-700 text-xs uppercase font-bold">
+                            <tr>
+                                <th class="px-3 py-3">अ.क्र.</th>
+                                <th class="px-3 py-3">तारीख</th>
+                                <th class="px-3 py-3">महिना</th>
+                                <th class="px-3 py-3">कोणी नोंद केली</th>
+                                <th class="px-3 py-3 text-right">रक्कम (₹)</th>
+                                <th class="px-3 py-3">रिमार्क</th>
+                                <th class="px-3 py-3 text-center no-print">क्रिया</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableSalaryFeeBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 7: WORKERS DIRECTORY (69 WORKERS) ================= -->
+        <section id="tab-workers" class="tab-content hidden space-y-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 no-print">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-users"></i></span>
+                            कामगार यादी (Mylan Laboratories Ltd, Nashik Unit)
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">एकूण ६९ अधिकृत कामगारांची यादी</p>
+                    </div>
+                    <span id="workersCountBadge" class="text-xs font-bold bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full border border-indigo-200 self-start sm:self-auto">एकूण: 69 कामगार</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2 relative">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3 top-3 text-sm"></i>
+                        <input type="text" id="workerSearchInput" oninput="renderWorkersDirectory()" placeholder="नाव, E-Code किंवा विभागाने शोधा..." class="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <select id="workerDeptFilter" onchange="renderWorkersDirectory()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            <option value="ALL">सर्व विभाग (All Departments)</option>
+                            <option value="Production">Production</option>
+                            <option value="Warehouse">Warehouse</option>
+                            <option value="Maintenance">Maintenance</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-shadow-none">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left whitespace-nowrap">
+                        <thead class="bg-slate-100 text-slate-700 text-xs uppercase font-bold">
+                            <tr>
+                                <th class="px-3 py-3 w-12">अ.क्र.</th>
+                                <th class="px-3 py-3">E-Code</th>
+                                <th class="px-3 py-3">कामगाराचे नाव</th>
+                                <th class="px-3 py-3">पद (Grade)</th>
+                                <th class="px-3 py-3">विभाग</th>
+                                <th class="px-3 py-3">DOJ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableWorkersBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= MOBILE BOTTOM NAVIGATION ================= -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] z-40 no-print">
+        <div class="grid grid-cols-7 h-16">
+            <button data-tab="dashboard" onclick="switchTab('dashboard')" class="mobile-tab-btn flex flex-col items-center justify-center gap-0.5 text-[9px] font-bold">
+                <i class="fa-solid fa-chart-pie text-sm"></i><span>डॅशबोर्ड</span>
+            </button>
+            <button data-tab="expenses" onclick="switchTab('expenses')" class="mobile-tab-btn flex flex-col items-center justify-center gap-0.5 text-[9px] font-bold">
+                <i class="fa-solid fa-receipt text-sm"></i><span>खर्च</span>
+            </button>
+            <button data-tab="fd" onclick="switchTab('fd')" class="mobile-tab-btn flex flex-col items-center justify-center gap-0.5 text-[9px] font-bold">
+                <i class="fa-solid fa-piggy-bank text-sm"></i><span>एफडी</span>
+            </button>
+            <button data-tab="lawyer" onclick="switchTab('lawyer')" class="mobile-tab-btn flex flex-col items-center justify-center gap-0.5 text-[9px] font-bold">
+                <i class="fa-solid fa-scale-balanced text-sm"></i><span>वकील</span>
+            </button>
+            <button data-tab="retired" onclick="switchTab('retired')" class="mobile-tab-btn flex flex-col items-center justify-center gap-0.5 text-[9px] font-bold">
+                <i class="fa-solid fa-user-clock text-sm"></i><span>निवृत्त</span>
+            </button>
+            <button data-tab="salaryFee" onclick="switchTab('salaryFee')" class="mobile-tab-btn flex flex-col items-center justify-center gap-0.5 text-[9px] font-bold">
+                <i class="fa-solid fa-hand-holding-dollar text-sm"></i><span>पगार फी</span>
+            </button>
+            <button data-tab="workers" onclick="switchTab('workers')" class="mobile-tab-btn flex flex-col items-center justify-center gap-0.5 text-[9px] font-bold">
+                <i class="fa-solid fa-users text-sm"></i><span>कामगार</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ================= CUSTOM DELETE CONFIRM MODAL ================= -->
+    <div id="deleteModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3 text-xl">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3 class="text-base font-bold text-center text-slate-900">नोंद हटवायची आहे का?</h3>
+            <p class="text-xs text-center text-slate-500 mt-1">ही नोंद कायमची हटवली जाईल आणि सर्व ७ मोबाईलवरून निघून जाईल.</p>
+            <div class="flex gap-2 mt-5">
+                <button onclick="closeDeleteModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-sm">रद्द करा</button>
+                <button id="confirmDeleteBtn" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl text-sm">होय, हटवा</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= TOAST NOTIFICATION ================= -->
+    <div id="toast" class="hidden fixed top-20 right-4 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-2 no-print">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toastMessage">यशस्वी!</span>
+    </div>
+
+    <!-- ================= FIREBASE & APP LOGIC ================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // 7 Union Members
+        const MEMBERS = [
+            "सुभाष मोरे",
+            "किरण गोजरे",
+            "सुनील कमानकर",
+            "राजेंद्र प्रभुणे",
+            "किशोर आरखडे",
+            "दिपक पगारे",
+            "रवींद्र देशमुख"
+        ];
+
+        const MONTHS = [
+            "जानेवारी", "फेब्रुवारी", "मार्च", "एप्रिल", "मे", "जून",
+            "जुलै", "ऑगस्ट", "सप्टेंबर", "ऑक्टोबर", "नोव्हेंबर", "डिसेंबर"
+        ];
+
+        // 69 Official Workers List (Mylan Laboratories Ltd, Nashik Unit)
+        const WORKERS = [
+            { sr: 1, code: "2912", name: "Mr. Ranjeet Thakre", grade: "Grade VI", dept: "Production", doj: "1-Nov-00" },
+            { sr: 2, code: "2913", name: "Mr. Santosh Thorat", grade: "Grade VI", dept: "Production", doj: "1-Nov-00" },
+            { sr: 3, code: "2915", name: "Mr. Santosh Dawkhar", grade: "Grade VI", dept: "Production", doj: "1-Nov-00" },
+            { sr: 4, code: "2916", name: "Mr. Mohan Kadam", grade: "Grade VI", dept: "Production", doj: "1-Nov-00" },
+            { sr: 5, code: "2918", name: "Mr. Shivaji Ugale", grade: "Grade VI", dept: "Warehouse", doj: "1-Nov-00" },
+            { sr: 6, code: "2919", name: "Mr. Prakash Pardale", grade: "Grade VI", dept: "Production", doj: "1-Nov-00" },
+            { sr: 7, code: "2921", name: "Mr. Vikas Bhute", grade: "Grade VI", dept: "Warehouse", doj: "1-Nov-00" },
+            { sr: 8, code: "2924", name: "Mr. Rajkumar Chaudhari", grade: "Grade V", dept: "Production", doj: "1-Nov-00" },
+            { sr: 9, code: "2925", name: "Mr. Rajendra Prabhune", grade: "Grade V", dept: "Production", doj: "1-Nov-00" },
+            { sr: 10, code: "2926", name: "Mr. Sunil Thakrul", grade: "Grade V", dept: "Production", doj: "1-Nov-00" },
+            { sr: 11, code: "2927", name: "Mr. Angad Pandey", grade: "Grade VI", dept: "Production", doj: "1-Dec-00" },
+            { sr: 12, code: "2929", name: "Mr. Rajesh Karalkar", grade: "Grade VI", dept: "Production", doj: "1-Dec-00" },
+            { sr: 13, code: "2930", name: "Mr. Kiran Gojare", grade: "Grade VI", dept: "Maintenance", doj: "1-Dec-00" },
+            { sr: 14, code: "2934", name: "Mr. Prakash Pal", grade: "Grade V", dept: "Production", doj: "1-Nov-00" },
+            { sr: 15, code: "2935", name: "Mr. Navnath Algat", grade: "Grade V", dept: "Production", doj: "1-Nov-00" },
+            { sr: 16, code: "2937", name: "Mr. Ravindra Deshmukh", grade: "Grade V", dept: "Production", doj: "1-Nov-00" },
+            { sr: 17, code: "2938", name: "Mr. Ashok Totaram Damodar", grade: "Grade V", dept: "Warehouse", doj: "1-Nov-00" },
+            { sr: 18, code: "2939", name: "Mr. Kishor Arkhade", grade: "Grade V", dept: "Production", doj: "1-Nov-00" },
+            { sr: 19, code: "2941", name: "Mr. Bansi Pabal", grade: "Grade VI", dept: "Production", doj: "1-Nov-00" },
+            { sr: 20, code: "2943", name: "Mr. Sunil Jadhav", grade: "Grade VI", dept: "Production", doj: "1-Nov-00" },
+            { sr: 21, code: "2946", name: "Mr. Narayan Kandalkar", grade: "Grade V", dept: "Maintenance", doj: "1-Nov-00" },
+            { sr: 22, code: "2947", name: "Mr. Ravindra Vinjale", grade: "Grade VI", dept: "Maintenance", doj: "15-Nov-00" },
+            { sr: 23, code: "2948", name: "Mr. Manoj Gupta", grade: "Grade IV", dept: "Production", doj: "20-Nov-00" },
+            { sr: 24, code: "2952", name: "Mr. Mangesh Kulkarni", grade: "Grade V", dept: "Warehouse", doj: "22-Nov-00" },
+            { sr: 25, code: "2953", name: "Mr. Gajanan Bhute", grade: "Grade VI", dept: "Warehouse", doj: "1-Dec-00" },
+            { sr: 26, code: "2954", name: "Mr. Mahesh Satam", grade: "Grade VI", dept: "Production", doj: "1-Dec-00" },
+            { sr: 27, code: "2955", name: "Mr. Vasant Nikam", grade: "Grade IV", dept: "Production", doj: "1-Dec-00" },
+            { sr: 28, code: "2957", name: "Mr. Anilkumar Sharma", grade: "Grade V", dept: "Production", doj: "2-Dec-00" },
+            { sr: 29, code: "2958", name: "Mr. Mohan Malve", grade: "Grade VI", dept: "Production", doj: "15-Dec-00" },
+            { sr: 30, code: "2959", name: "Mr. Dnyaneshwar Papal", grade: "Grade VI", dept: "Production", doj: "15-Dec-00" },
+            { sr: 31, code: "2961", name: "Mr. Ram Shinde", grade: "Grade VI", dept: "Production", doj: "15-Dec-00" },
+            { sr: 32, code: "2962", name: "Mr. Kacharu Nivrutti Mhaske", grade: "Grade V", dept: "Warehouse", doj: "17-Apr-01" },
+            { sr: 33, code: "2963", name: "Mr. Lahanu Avhad", grade: "Grade V", dept: "Production", doj: "12-Jun-01" },
+            { sr: 34, code: "2964", name: "Mr. Somnath Ghotekar", grade: "Grade VI", dept: "Maintenance", doj: "24-Jun-01" },
+            { sr: 35, code: "2966", name: "Mr. Mahesh Gaikar", grade: "Grade V", dept: "Warehouse", doj: "24-Jun-01" },
+            { sr: 36, code: "2970", name: "Mr. Sanjay Deshmukh", grade: "Grade IV", dept: "Production", doj: "24-Jun-01" },
+            { sr: 37, code: "2971", name: "Mr. Deepak Pagare", grade: "Grade IV", dept: "Production", doj: "1-Aug-01" },
+            { sr: 38, code: "2972", name: "Mr. Bajirao Nagare", grade: "Grade IV", dept: "Production", doj: "1-Aug-01" },
+            { sr: 39, code: "2973", name: "Mr. Subhash More", grade: "Grade VI", dept: "Maintenance", doj: "1-Aug-01" },
+            { sr: 40, code: "2975", name: "Mr. Rajendra Devkar", grade: "Grade VI", dept: "Production", doj: "1-Aug-01" },
+            { sr: 41, code: "2977", name: "Mr. Lalit Dixit", grade: "Grade V", dept: "Production", doj: "1-Aug-01" },
+            { sr: 42, code: "2978", name: "Mr. Krishna Badhe", grade: "Grade VI", dept: "Production", doj: "1-Aug-01" },
+            { sr: 43, code: "2979", name: "Mr. Mahesh Pawar", grade: "Grade V", dept: "Production", doj: "2-Aug-01" },
+            { sr: 44, code: "2980", name: "Mr. Santosh Pachpute", grade: "Grade VI", dept: "Production", doj: "3-Aug-01" },
+            { sr: 45, code: "2981", name: "Mr. Sunil Kamankar", grade: "Grade VI", dept: "Production", doj: "3-Aug-01" },
+            { sr: 46, code: "2982", name: "Mr. Suresh Ugale", grade: "Grade V", dept: "Maintenance", doj: "9-Aug-01" },
+            { sr: 47, code: "2983", name: "Mr. Ajit Rayte", grade: "Grade VI", dept: "Maintenance", doj: "1-Nov-01" },
+            { sr: 48, code: "2985", name: "Mr. Promod Patil", grade: "Grade V", dept: "Production", doj: "1-Nov-01" },
+            { sr: 49, code: "2989", name: "Ms. Usha Dattajirao Salunkhe", grade: "Grade V", dept: "Production", doj: "1-Nov-01" },
+            { sr: 50, code: "2992", name: "Ms. Jyoti Kawade", grade: "Grade V", dept: "Production", doj: "20-Jan-02" },
+            { sr: 51, code: "2993", name: "Mr. Vishwajeet Vinayak Patil", grade: "Grade V", dept: "Production", doj: "25-Jan-02" },
+            { sr: 52, code: "2994", name: "Mr. Mahendra Bhosale", grade: "Grade V", dept: "Production", doj: "1-Feb-02" },
+            { sr: 53, code: "2995", name: "Mr. Balu Naik", grade: "Grade V", dept: "Maintenance", doj: "2-Feb-02" },
+            { sr: 54, code: "2997", name: "Mr. Vijay Rokade", grade: "Grade VI", dept: "Production", doj: "1-Jun-91" },
+            { sr: 55, code: "5359", name: "Mr. Samadhan Shaligram Wagh", grade: "Grade III", dept: "Production", doj: "17-Mar-09" },
+            { sr: 56, code: "5421", name: "Mr. Ramesh Deoram Suryawanshi", grade: "Grade III", dept: "Production", doj: "16-Apr-09" },
+            { sr: 57, code: "5432", name: "Mr. Ramlal Babulal Sonawane", grade: "Grade III", dept: "Production", doj: "19-Apr-09" },
+            { sr: 58, code: "5469", name: "Mr. Shaunak Dhondu Patil", grade: "Grade III", dept: "Production", doj: "3-May-09" },
+            { sr: 59, code: "5470", name: "Mr. Kishor Shantaram Shinde", grade: "Grade III", dept: "Production", doj: "3-May-09" },
+            { sr: 60, code: "5471", name: "Mr. Pravin Prabhakar Kadam", grade: "Grade III", dept: "Production", doj: "3-May-09" },
+            { sr: 61, code: "5518", name: "Mr. Haribhau Pandharinat Pache", grade: "Grade III", dept: "Production", doj: "13-May-09" },
+            { sr: 62, code: "5528", name: "Mr. Suresh Yashvant Buchande", grade: "Grade III", dept: "Production", doj: "18-May-09" },
+            { sr: 63, code: "5539", name: "Mr. Sanjay Dattatray More", grade: "Grade III", dept: "Production", doj: "20-May-09" },
+            { sr: 64, code: "6174", name: "Mr. Shashikant Yelis", grade: "Grade III", dept: "Production", doj: "15-Dec-09" },
+            { sr: 65, code: "10003", name: "Mr. Pradip Kuwar", grade: "Grade III", dept: "Production", doj: "20-Mar-12" },
+            { sr: 66, code: "10005", name: "Mr. Sunil Bhadane", grade: "Grade III", dept: "Production", doj: "20-Mar-12" },
+            { sr: 67, code: "10006", name: "Mr. Jagan Bachhav", grade: "Grade III", dept: "Production", doj: "20-Mar-12" },
+            { sr: 69, code: "10008", name: "Mr. Anil Patil", grade: "Grade III", dept: "Production", doj: "20-Mar-12" },
+            { sr: 70, code: "2923", name: "Mr. Sandip Rane", grade: "Grade V", dept: "Production", doj: "1-Nov-00" }
+        ];
+
+        // Global State
+        let db = null;
+        let auth = null;
+        let user = null;
+        let appId = typeof __app_id !== 'undefined' ? __app_id : 'mylan-union-app';
+        let activeMember = MEMBERS[0];
+        let pendingDelete = null;
+
+        let state = {
+            expenses: [],
+            fds: [],
+            lawyers: [],
+            retired: [],
+            salaryFees: []
+        };
+
+        // Helper Functions
+        function formatINR(num) {
+            return '₹ ' + Number(num || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        }
+
+        function formatDateDisplay(isoDate) {
+            if (!isoDate) return '-';
+            const [y, m, d] = isoDate.split('-');
+            if (!y || !m || !d) return isoDate;
+            return `${d}/${m}/${y}`;
+        }
+
+        function escapeHTML(str) {
+            return String(str || '').replace(/[&<>"']/g, s => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[s]));
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2800);
+        }
+
+        function setSyncStatus(connected, text) {
+            const el = document.getElementById('syncStatus');
+            if (!el) return;
+            const dotClass = connected ? 'bg-emerald-400' : 'bg-amber-400';
+            el.innerHTML = `<span class="w-2 h-2 rounded-full ${dotClass}"></span> ${text}`;
+        }
+
+        // Collection Path Helper (Rule 1 Compliant)
+        function colRef(name) {
+            return collection(db, 'artifacts', appId, 'public', 'data', name);
+        }
+
+        // Initialize Firebase Auth & Realtime Listeners
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    setSyncStatus(false, 'ऑफलाइन मोड (डेमो)');
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                // Rule 3: Auth before queries
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    user = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    user = cred.user;
+                }
+
+                setSyncStatus(true, 'रिअल-टाइम सिंक सुरू');
+                subscribeAllCollections();
+            } catch (err) {
+                console.error("Firebase Init Error:", err);
+                setSyncStatus(false, 'ऑफलाइन मोड');
+            }
+        }
+
+        function subscribeAllCollections() {
+            if (!user || !db) return;
+
+            const map = [
+                { col: 'mylan_expenses', key: 'expenses' },
+                { col: 'mylan_fds', key: 'fds' },
+                { col: 'mylan_lawyer_fees', key: 'lawyers' },
+                { col: 'mylan_retired_workers', key: 'retired' },
+                { col: 'mylan_salary_fee', key: 'salaryFees' }
+            ];
+
+            map.forEach(({ col, key }) => {
+                onSnapshot(colRef(col), (snap) => {
+                    const items = [];
+                    snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+                    // Sort newest date first in JS memory (Rule 2)
+                    items.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+                    state[key] = items;
+                    renderAll();
+                }, (err) => {
+                    console.error(`Snapshot error (${col}):`, err);
+                });
+            });
+        }
+
+        // Populate Dropdowns & Default Dates
+        function initUI() {
+            // Active Member Selector
+            const memberOptions = MEMBERS.map(m => `<option value="${m}" class="text-slate-900">${m}</option>`).join('');
+            document.getElementById('activeMemberSelect').innerHTML = memberOptions;
+            document.querySelectorAll('.member-dropdown').forEach(sel => {
+                sel.innerHTML = memberOptions;
+                sel.value = activeMember;
+            });
+
+            // Month Dropdowns
+            document.querySelectorAll('.month-dropdown').forEach(sel => {
+                sel.innerHTML = MONTHS.map((m, idx) => `<option value="${idx + 1}">${m}</option>`).join('');
+            });
+
+            // Worker Select Dropdowns (69 Workers)
+            const workerOptions = `<option value="">-- ६९ कामगारांच्या यादीतून निवडा --</option>` +
+                WORKERS.map(w => `<option value="${w.code}">${w.code} - ${w.name} (${w.dept})</option>`).join('') +
+                `<option value="CUSTOM">इतर / नाव टाईप करा</option>`;
+            document.querySelectorAll('.worker-select-dropdown').forEach(sel => {
+                sel.innerHTML = workerOptions;
+            });
+
+            // Set today's date
+            const today = new Date().toISOString().split('T')[0];
+            ['expDate', 'fdDate', 'lawDate', 'retDate', 'salDate'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = today;
+            });
+            document.getElementById('salMonth').value = new Date().getMonth() + 1;
+            document.getElementById('lawYear').value = new Date().getFullYear();
+
+            switchTab('dashboard');
+            renderAll();
+        }
+
+        // Window Actions
+        window.handleActiveMemberChange = function(val) {
+            activeMember = val;
+            document.querySelectorAll('.member-dropdown').forEach(sel => sel.value = val);
+            showToast(`सक्रिय सदस्य: ${val}`);
+        };
+
+        window.autoSetMonth = function(dateId, monthId) {
+            const val = document.getElementById(dateId).value;
+            if (!val) return;
+            const m = Number(val.split('-')[1]);
+            if (m >= 1 && m <= 12) document.getElementById(monthId).value = m;
+        };
+
+        window.handleRetiredWorkerSelect = function(code) {
+            const nameInput = document.getElementById('retWorkerName');
+            const badge = document.getElementById('retWorkerInfoBadge');
+            if (!code || code === 'CUSTOM') {
+                badge.classList.add('hidden');
+                if (code === 'CUSTOM') {
+                    nameInput.value = '';
+                    nameInput.focus();
+                }
+                return;
+            }
+            const w = WORKERS.find(x => x.code === code);
+            if (w) {
+                nameInput.value = `${w.name} (E-Code: ${w.code})`;
+                badge.innerHTML = `<i class="fa-solid fa-id-badge mr-1"></i> E-Code: <b>${w.code}</b> | विभाग: <b>${w.dept}</b> | पद: <b>${w.grade}</b>`;
+                badge.classList.remove('hidden');
+            }
+        };
+
+        window.handleSalaryWorkerSelect = function(code) {
+            const remarkInput = document.getElementById('salRemark');
+            if (!code || code === 'CUSTOM') return;
+            const w = WORKERS.find(x => x.code === code);
+            if (w) {
+                const txt = `${w.code} - ${w.name} (${w.dept})`;
+                remarkInput.value = remarkInput.value ? `${txt} | ${remarkInput.value}` : txt;
+            }
+        };
+
+        window.switchTab = function(tabName) {
+            document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
+            const target = document.getElementById(`tab-${tabName}`);
+            if (target) target.classList.remove('hidden');
+
+            // Desktop tab style
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                btn.classList.toggle('border-emerald-400', isActive);
+                btn.classList.toggle('text-emerald-300', isActive);
+                btn.classList.toggle('border-transparent', !isActive);
+                btn.classList.toggle('text-blue-100', !isActive);
+            });
+
+            // Mobile tab style
+            document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                btn.classList.toggle('text-blue-700', isActive);
+                btn.classList.toggle('text-slate-400', !isActive);
+            });
+        };
+
+        // Filter Helper
+        function matchesFilter(dateStr, explicitMonth = null) {
+            const fYear = document.getElementById('filterYear').value;
+            const fMonth = document.getElementById('filterMonth').value;
+            if (!dateStr && !explicitMonth) return true;
+            const parts = (dateStr || '').split('-');
+            const y = parts[0] || '';
+            const m = explicitMonth ? String(explicitMonth) : String(Number(parts[1] || 0));
+
+            if (fYear !== 'ALL' && y !== fYear) return false;
+            if (fMonth !== 'ALL' && m !== fMonth) return false;
+            return true;
+        }
+
+        // CRUD Helpers (Firestore + In-Memory Fallback)
+        async function saveRecord(colName, stateKey, data, editId) {
+            if (db && user) {
+                try {
+                    if (editId) {
+                        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', colName, editId), data);
+                        showToast('नोंद अपडेट झाली!');
+                    } else {
+                        await addDoc(colRef(colName), { ...data, createdAt: Date.now() });
+                        showToast('नवीन नोंद सेव्ह झाली!');
+                    }
+                    return;
+                } catch (err) {
+                    console.error("Save error:", err);
+                }
+            }
+            // Fallback local memory if offline
+            if (editId) {
+                const idx = state[stateKey].findIndex(x => x.id === editId);
+                if (idx !== -1) state[stateKey][idx] = { id: editId, ...data };
+                showToast('नोंद अपडेट झाली!');
+            } else {
+                state[stateKey].unshift({ id: 'loc_' + Date.now(), ...data });
+                showToast('नोंद सेव्ह झाली! (ऑफलाइन)');
+            }
+            renderAll();
+        }
+
+        window.askDelete = function(colName, id, stateKey) {
+            pendingDelete = { colName, id, stateKey };
+            document.getElementById('deleteModal').classList.remove('hidden');
+        };
+
+        window.closeDeleteModal = function() {
+            pendingDelete = null;
+            document.getElementById('deleteModal').classList.add('hidden');
+        };
+
+        document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
+            if (!pendingDelete) return;
+            const { colName, id, stateKey } = pendingDelete;
+            closeDeleteModal();
+
+            if (db && user && !id.startsWith('loc_')) {
+                try {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', colName, id));
+                    showToast('नोंद हटवली!');
+                    return;
+                } catch (err) {
+                    console.error("Delete error:", err);
+                }
+            }
+            state[stateKey] = state[stateKey].filter(x => x.id !== id);
+            renderAll();
+            showToast('नोंद हटवली!');
+        });
+
+        // ---- EXPENSE FORM ----
+        window.saveExpense = async function(e) {
+            e.preventDefault();
+            const editId = document.getElementById('expEditId').value;
+            const data = {
+                date: document.getElementById('expDate').value,
+                member: document.getElementById('expMember').value,
+                amount: Number(document.getElementById('expAmount').value),
+                details: document.getElementById('expDetails').value.trim(),
+                remark: document.getElementById('expRemark').value.trim()
+            };
+            await saveRecord('mylan_expenses', 'expenses', data, editId);
+            resetExpenseForm();
+        };
+
+        window.editExpense = function(id) {
+            const r = state.expenses.find(x => x.id === id);
+            if (!r) return;
+            document.getElementById('expEditId').value = r.id;
+            document.getElementById('expDate').value = r.date;
+            document.getElementById('expMember').value = r.member;
+            document.getElementById('expAmount').value = r.amount;
+            document.getElementById('expDetails').value = r.details;
+            document.getElementById('expRemark').value = r.remark || '';
+            document.getElementById('expFormTitle').textContent = 'युनियन खर्च एडिट करा';
+            document.getElementById('expSubmitBtn').innerHTML = '<i class="fa-solid fa-check mr-1"></i> अपडेट करा';
+            document.getElementById('expCancelBtn').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.resetExpenseForm = function() {
+            document.getElementById('expenseForm').reset();
+            document.getElementById('expEditId').value = '';
+            document.getElementById('expDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('expMember').value = activeMember;
+            document.getElementById('expFormTitle').textContent = 'युनियन खर्च नोंद करा';
+            document.getElementById('expSubmitBtn').innerHTML = '<i class="fa-solid fa-floppy-disk mr-1"></i> सेव्ह करा';
+            document.getElementById('expCancelBtn').classList.add('hidden');
+        };
+
+        // ---- FD FORM ----
+        window.saveFD = async function(e) {
+            e.preventDefault();
+            const editId = document.getElementById('fdEditId').value;
+            const data = {
+                date: document.getElementById('fdDate').value,
+                fdNumber: document.getElementById('fdNumber').value.trim(),
+                amount: Number(document.getElementById('fdAmount').value),
+                maturityDate: document.getElementById('fdMaturityDate').value,
+                member: document.getElementById('fdMember').value,
+                remark: document.getElementById('fdRemark').value.trim()
+            };
+            await saveRecord('mylan_fds', 'fds', data, editId);
+            resetFDForm();
+        };
+
+        window.editFD = function(id) {
+            const r = state.fds.find(x => x.id === id);
+            if (!r) return;
+            document.getElementById('fdEditId').value = r.id;
+            document.getElementById('fdDate').value = r.date;
+            document.getElementById('fdNumber').value = r.fdNumber;
+            document.getElementById('fdAmount').value = r.amount;
+            document.getElementById('fdMaturityDate').value = r.maturityDate;
+            document.getElementById('fdMember').value = r.member;
+            document.getElementById('fdRemark').value = r.remark || '';
+            document.getElementById('fdFormTitle').textContent = 'एफडी नोंद एडिट करा';
+            document.getElementById('fdSubmitBtn').innerHTML = '<i class="fa-solid fa-check mr-1"></i> अपडेट करा';
+            document.getElementById('fdCancelBtn').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.resetFDForm = function() {
+            document.getElementById('fdForm').reset();
+            document.getElementById('fdEditId').value = '';
+            document.getElementById('fdDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('fdMember').value = activeMember;
+            document.getElementById('fdFormTitle').textContent = 'फिक्स डिपॉझिट (FD) नोंद करा';
+            document.getElementById('fdSubmitBtn').innerHTML = '<i class="fa-solid fa-floppy-disk mr-1"></i> सेव्ह करा';
+            document.getElementById('fdCancelBtn').classList.add('hidden');
+        };
+
+        // ---- LAWYER FEE FORM ----
+        window.saveLawyerFee = async function(e) {
+            e.preventDefault();
+            const editId = document.getElementById('lawEditId').value;
+            const data = {
+                date: document.getElementById('lawDate').value,
+                year: document.getElementById('lawYear').value.trim(),
+                lawyerName: document.getElementById('lawName').value.trim(),
+                amount: Number(document.getElementById('lawAmount').value),
+                member: document.getElementById('lawMember').value,
+                remark: document.getElementById('lawRemark').value.trim()
+            };
+            await saveRecord('mylan_lawyer_fees', 'lawyers', data, editId);
+            resetLawyerForm();
+        };
+
+        window.editLawyerFee = function(id) {
+            const r = state.lawyers.find(x => x.id === id);
+            if (!r) return;
+            document.getElementById('lawEditId').value = r.id;
+            document.getElementById('lawDate').value = r.date;
+            document.getElementById('lawYear').value = r.year;
+            document.getElementById('lawName').value = r.lawyerName;
+            document.getElementById('lawAmount').value = r.amount;
+            document.getElementById('lawMember').value = r.member;
+            document.getElementById('lawRemark').value = r.remark || '';
+            document.getElementById('lawFormTitle').textContent = 'वकील फी एडिट करा';
+            document.getElementById('lawSubmitBtn').innerHTML = '<i class="fa-solid fa-check mr-1"></i> अपडेट करा';
+            document.getElementById('lawCancelBtn').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.resetLawyerForm = function() {
+            document.getElementById('lawyerForm').reset();
+            document.getElementById('lawEditId').value = '';
+            document.getElementById('lawDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('lawYear').value = new Date().getFullYear();
+            document.getElementById('lawMember').value = activeMember;
+            document.getElementById('lawFormTitle').textContent = 'वकिलाची वार्षिक फी नोंद करा';
+            document.getElementById('lawSubmitBtn').innerHTML = '<i class="fa-solid fa-floppy-disk mr-1"></i> सेव्ह करा';
+            document.getElementById('lawCancelBtn').classList.add('hidden');
+        };
+
+        // ---- RETIRED WORKER FORM ----
+        window.saveRetired = async function(e) {
+            e.preventDefault();
+            const editId = document.getElementById('retEditId').value;
+            const data = {
+                date: document.getElementById('retDate').value,
+                workerName: document.getElementById('retWorkerName').value.trim(),
+                amount: Number(document.getElementById('retAmount').value),
+                member: document.getElementById('retMember').value,
+                remark: document.getElementById('retRemark').value.trim()
+            };
+            await saveRecord('mylan_retired_workers', 'retired', data, editId);
+            resetRetiredForm();
+        };
+
+        window.editRetired = function(id) {
+            const r = state.retired.find(x => x.id === id);
+            if (!r) return;
+            document.getElementById('retEditId').value = r.id;
+            document.getElementById('retDate').value = r.date;
+            document.getElementById('retWorkerName').value = r.workerName;
+            document.getElementById('retAmount').value = r.amount;
+            document.getElementById('retMember').value = r.member;
+            document.getElementById('retRemark').value = r.remark || '';
+            document.getElementById('retFormTitle').textContent = 'निवृत्त कामगार नोंद एडिट करा';
+            document.getElementById('retSubmitBtn').innerHTML = '<i class="fa-solid fa-check mr-1"></i> अपडेट करा';
+            document.getElementById('retCancelBtn').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.resetRetiredForm = function() {
+            document.getElementById('retiredForm').reset();
+            document.getElementById('retEditId').value = '';
+            document.getElementById('retDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('retMember').value = activeMember;
+            document.getElementById('retWorkerInfoBadge').classList.add('hidden');
+            document.getElementById('retFormTitle').textContent = 'निवृत्त कामगार रक्कम नोंद करा';
+            document.getElementById('retSubmitBtn').innerHTML = '<i class="fa-solid fa-floppy-disk mr-1"></i> सेव्ह करा';
+            document.getElementById('retCancelBtn').classList.add('hidden');
+        };
+
+        // ---- SALARY FEE FORM ----
+        window.saveSalaryFee = async function(e) {
+            e.preventDefault();
+            const editId = document.getElementById('salEditId').value;
+            const data = {
+                date: document.getElementById('salDate').value,
+                month: Number(document.getElementById('salMonth').value),
+                amount: Number(document.getElementById('salAmount').value),
+                member: document.getElementById('salMember').value,
+                remark: document.getElementById('salRemark').value.trim()
+            };
+            await saveRecord('mylan_salary_fee', 'salaryFees', data, editId);
+            resetSalaryForm();
+        };
+
+        window.editSalaryFee = function(id) {
+            const r = state.salaryFees.find(x => x.id === id);
+            if (!r) return;
+            document.getElementById('salEditId').value = r.id;
+            document.getElementById('salDate').value = r.date;
+            document.getElementById('salMonth').value = r.month;
+            document.getElementById('salAmount').value = r.amount;
+            document.getElementById('salMember').value = r.member;
+            document.getElementById('salRemark').value = r.remark || '';
+            document.getElementById('salFormTitle').textContent = 'पगार युनियन फी एडिट करा';
+            document.getElementById('salSubmitBtn').innerHTML = '<i class="fa-solid fa-check mr-1"></i> अपडेट करा';
+            document.getElementById('salCancelBtn').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.resetSalaryForm = function() {
+            document.getElementById('salaryFeeForm').reset();
+            document.getElementById('salEditId').value = '';
+            document.getElementById('salDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('salMonth').value = new Date().getMonth() + 1;
+            document.getElementById('salMember').value = activeMember;
+            document.getElementById('salFormTitle').textContent = 'पगार युनियन फी जमा नोंद करा';
+            document.getElementById('salSubmitBtn').innerHTML = '<i class="fa-solid fa-floppy-disk mr-1"></i> सेव्ह करा';
+            document.getElementById('salCancelBtn').classList.add('hidden');
+        };
+
+        // ---- RENDER WORKERS DIRECTORY ----
+        window.renderWorkersDirectory = function() {
+            const q = (document.getElementById('workerSearchInput')?.value || '').trim().toLowerCase();
+            const dept = document.getElementById('workerDeptFilter')?.value || 'ALL';
+
+            const filtered = WORKERS.filter(w => {
+                if (dept !== 'ALL' && w.dept !== dept) return false;
+                if (!q) return true;
+                return w.name.toLowerCase().includes(q) ||
+                       w.code.toLowerCase().includes(q) ||
+                       w.dept.toLowerCase().includes(q) ||
+                       w.grade.toLowerCase().includes(q);
+            });
+
+            document.getElementById('workersCountBadge').textContent = `दिसत आहेत: ${filtered.length} / ${WORKERS.length} कामगार`;
+            document.getElementById('tableWorkersBody').innerHTML = filtered.length === 0
+                ? `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">शोधलेला कामगार सापडला नाही.</td></tr>`
+                : filtered.map(w => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-3 py-2.5 text-slate-500 font-medium">${w.sr}</td>
+                        <td class="px-3 py-2.5 font-mono font-bold text-indigo-700">${w.code}</td>
+                        <td class="px-3 py-2.5 font-semibold text-slate-900">${escapeHTML(w.name)}</td>
+                        <td class="px-3 py-2.5 text-slate-600">${escapeHTML(w.grade)}</td>
+                        <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-medium ${w.dept === 'Production' ? 'bg-emerald-50 text-emerald-700' : w.dept === 'Warehouse' ? 'bg-amber-50 text-amber-700' : 'bg-sky-50 text-sky-700'}">${w.dept}</span></td>
+                        <td class="px-3 py-2.5 text-slate-600">${w.doj}</td>
+                    </tr>
+                `).join('');
+        };
+
+        // ---- MAIN RENDER ----
+        window.renderAll = function() {
+            const fExp = state.expenses.filter(r => matchesFilter(r.date));
+            const fFD = state.fds.filter(r => matchesFilter(r.date));
+            const fLaw = state.lawyers.filter(r => matchesFilter(r.date));
+            const fRet = state.retired.filter(r => matchesFilter(r.date));
+            const fSal = state.salaryFees.filter(r => matchesFilter(r.date, r.month));
+
+            const tExp = fExp.reduce((s, r) => s + Number(r.amount || 0), 0);
+            const tFD = fFD.reduce((s, r) => s + Number(r.amount || 0), 0);
+            const tLaw = fLaw.reduce((s, r) => s + Number(r.amount || 0), 0);
+            const tRet = fRet.reduce((s, r) => s + Number(r.amount || 0), 0);
+            const tSal = fSal.reduce((s, r) => s + Number(r.amount || 0), 0);
+            const balance = tSal - (tExp + tLaw + tRet);
+
+            // Dashboard Totals
+            document.getElementById('dashTotalIncome').textContent = formatINR(tSal);
+            document.getElementById('dashTotalExpense').textContent = formatINR(tExp);
+            document.getElementById('dashTotalFD').textContent = formatINR(tFD);
+            document.getElementById('dashTotalLawyer').textContent = formatINR(tLaw);
+            document.getElementById('dashTotalRetired').textContent = formatINR(tRet);
+            document.getElementById('dashBalance').textContent = formatINR(balance);
+
+            // Member-wise Expense Card
+            const memberTotals = {};
+            MEMBERS.forEach(m => memberTotals[m] = 0);
+            fExp.forEach(r => { memberTotals[r.member] = (memberTotals[r.member] || 0) + Number(r.amount || 0); });
+            document.getElementById('memberExpenseSummary').innerHTML = MEMBERS.map(m => {
+                const amt = memberTotals[m] || 0;
+                const pct = tExp > 0 ? Math.round((amt / tExp) * 100) : 0;
+                return `
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span class="text-slate-700">${m}</span>
+                            <span class="text-rose-700 font-bold">${formatINR(amt)} (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-rose-500 rounded-full" style="width:${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // FD Maturity Alerts
+            const today = new Date();
+            today.setHours(0,0,0,0);
+            const alertItems = state.fds.map(r => {
+                if (!r.maturityDate) return null;
+                const mDate = new Date(r.maturityDate);
+                const diffDays = Math.ceil((mDate - today) / (1000 * 60 * 60 * 24));
+                return { ...r, diffDays };
+            }).filter(Boolean).sort((a, b) => a.diffDays - b.diffDays);
+
+            document.getElementById('fdAlertsContainer').innerHTML = alertItems.length === 0
+                ? `<p class="text-xs text-slate-400 text-center py-6">सध्या कोणतीही एफडी नोंद नाही.</p>`
+                : alertItems.slice(0, 5).map(r => {
+                    let badge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">${r.diffDays} दिवस बाकी</span>`;
+                    if (r.diffDays < 0) badge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">परिपक्व झाले!</span>`;
+                    else if (r.diffDays <= 30) badge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">लवकरच (${r.diffDays} दिवस)</span>`;
+                    return `
+                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                            <div>
+                                <div class="text-xs font-bold text-slate-800">${escapeHTML(r.fdNumber)} • ${formatINR(r.amount)}</div>
+                                <div class="text-[11px] text-slate-500">परिपक्वता: ${formatDateDisplay(r.maturityDate)}</div>
+                            </div>
+                            ${badge}
+                        </div>
+                    `;
+                }).join('');
+
+            // Table: Expenses
+            document.getElementById('expTableTotal').textContent = `एकूण: ${formatINR(tExp)}`;
+            document.getElementById('tableExpensesBody').innerHTML = fExp.length === 0
+                ? `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">या कालावधीत कोणतीही खर्च नोंद नाही.</td></tr>`
+                : fExp.map((r, i) => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-3 py-2.5 text-slate-500 font-medium">${i + 1}</td>
+                        <td class="px-3 py-2.5">${formatDateDisplay(r.date)}</td>
+                        <td class="px-3 py-2.5 font-semibold text-slate-800">${escapeHTML(r.member)}</td>
+                        <td class="px-3 py-2.5 text-slate-700">${escapeHTML(r.details)}</td>
+                        <td class="px-3 py-2.5 text-right font-bold text-rose-700">${formatINR(r.amount)}</td>
+                        <td class="px-3 py-2.5 text-slate-500">${escapeHTML(r.remark || '-')}</td>
+                        <td class="px-3 py-2.5 text-center no-print">
+                            <button onclick="editExpense('${r.id}')" class="text-blue-600 hover:text-blue-800 p-1.5" title="एडिट"><i class="fa-solid fa-pen-to-square"></i></button>
+                            <button onclick="askDelete('mylan_expenses', '${r.id}', 'expenses')" class="text-rose-500 hover:text-rose-700 p-1.5" title="हटवा"><i class="fa-solid fa-trash-can"></i></button>
+                        </td>
+                    </tr>
+                `).join('');
+
+            // Table: FD
+            document.getElementById('fdTableTotal').textContent = `एकूण: ${formatINR(tFD)}`;
+            document.getElementById('tableFDBody').innerHTML = fFD.length === 0
+                ? `<tr><td colspan="9" class="px-4 py-8 text-center text-slate-400">या कालावधीत कोणतीही एफडी नोंद नाही.</td></tr>`
+                : fFD.map((r, i) => {
+                    const diffDays = r.maturityDate ? Math.ceil((new Date(r.maturityDate) - today) / (1000 * 60 * 60 * 24)) : 999;
+                    let statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700">सुरू</span>`;
+                    if (diffDays < 0) statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">परिपक्व झाले</span>`;
+                    else if (diffDays <= 30) statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">लवकरच (${diffDays} दि.)</span>`;
+                    return `
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-3 py-2.5 text-slate-500 font-medium">${i + 1}</td>
+                            <td class="px-3 py-2.5">${formatDateDisplay(r.date)}</td>
+                            <td class="px-3 py-2.5 font-mono font-bold text-blue-700">${escapeHTML(r.fdNumber)}</td>
+                            <td class="px-3 py-2.5 text-right font-bold text-slate-900">${formatINR(r.amount)}</td>
+                            <td class="px-3 py-2.5 font-medium">${formatDateDisplay(r.maturityDate)}</td>
+                            <td class="px-3 py-2.5">${statusBadge}</td>
+                            <td class="px-3 py-2.5">${escapeHTML(r.member)}</td>
+                            <td class="px-3 py-2.5 text-slate-500">${escapeHTML(r.remark || '-')}</td>
+                            <td class="px-3 py-2.5 text-center no-print">
+                                <button onclick="editFD('${r.id}')" class="text-blue-600 hover:text-blue-800 p-1.5"><i class="fa-solid fa-pen-to-square"></i></button>
+                                <button onclick="askDelete('mylan_fds', '${r.id}', 'fds')" class="text-rose-500 hover:text-rose-700 p-1.5"><i class="fa-solid fa-trash-can"></i></button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+            // Table: Lawyer
+            document.getElementById('lawTableTotal').textContent = `एकूण: ${formatINR(tLaw)}`;
+            document.getElementById('tableLawyerBody').innerHTML = fLaw.length === 0
+                ? `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">या कालावधीत कोणतीही वकील फी नोंद नाही.</td></tr>`
+                : fLaw.map((r, i) => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-3 py-2.5 text-slate-500 font-medium">${i + 1}</td>
+                        <td class="px-3 py-2.5">${formatDateDisplay(r.date)}</td>
+                        <td class="px-3 py-2.5 font-bold">${escapeHTML(r.year)}</td>
+                        <td class="px-3 py-2.5 font-semibold text-slate-800">${escapeHTML(r.lawyerName)}</td>
+                        <td class="px-3 py-2.5 text-right font-bold text-amber-700">${formatINR(r.amount)}</td>
+                        <td class="px-3 py-2.5">${escapeHTML(r.member)}</td>
+                        <td class="px-3 py-2.5 text-slate-500">${escapeHTML(r.remark || '-')}</td>
+                        <td class="px-3 py-2.5 text-center no-print">
+                            <button onclick="editLawyerFee('${r.id}')" class="text-blue-600 hover:text-blue-800 p-1.5"><i class="fa-solid fa-pen-to-square"></i></button>
+                            <button onclick="askDelete('mylan_lawyer_fees', '${r.id}', 'lawyers')" class="text-rose-500 hover:text-rose-700 p-1.5"><i class="fa-solid fa-trash-can"></i></button>
+                        </td>
+                    </tr>
+                `).join('');
+
+            // Table: Retired
+            document.getElementById('retTableTotal').textContent = `एकूण: ${formatINR(tRet)}`;
+            document.getElementById('tableRetiredBody').innerHTML = fRet.length === 0
+                ? `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">या कालावधीत कोणतीही निवृत्त कामगार नोंद नाही.</td></tr>`
+                : fRet.map((r, i) => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-3 py-2.5 text-slate-500 font-medium">${i + 1}</td>
+                        <td class="px-3 py-2.5">${formatDateDisplay(r.date)}</td>
+                        <td class="px-3 py-2.5 font-semibold text-slate-900">${escapeHTML(r.workerName)}</td>
+                        <td class="px-3 py-2.5 text-right font-bold text-purple-700">${formatINR(r.amount)}</td>
+                        <td class="px-3 py-2.5">${escapeHTML(r.member)}</td>
+                        <td class="px-3 py-2.5 text-slate-500">${escapeHTML(r.remark || '-')}</td>
+                        <td class="px-3 py-2.5 text-center no-print">
+                            <button onclick="editRetired('${r.id}')" class="text-blue-600 hover:text-blue-800 p-1.5"><i class="fa-solid fa-pen-to-square"></i></button>
+                            <button onclick="askDelete('mylan_retired_workers', '${r.id}', 'retired')" class="text-rose-500 hover:text-rose-700 p-1.5"><i class="fa-solid fa-trash-can"></i></button>
+                        </td>
+                    </tr>
+                `).join('');
+
+            // Table: Salary Fee
+            document.getElementById('salTableTotal').textContent = `एकूण: ${formatINR(tSal)}`;
+            document.getElementById('tableSalaryFeeBody').innerHTML = fSal.length === 0
+                ? `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">या कालावधीत कोणतीही पगार युनियन फी नोंद नाही.</td></tr>`
+                : fSal.map((r, i) => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-3 py-2.5 text-slate-500 font-medium">${i + 1}</td>
+                        <td class="px-3 py-2.5">${formatDateDisplay(r.date)}</td>
+                        <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs bg-emerald-50 text-emerald-700 font-bold">${MONTHS[(r.month || 1) - 1] || '-'}</span></td>
+                        <td class="px-3 py-2.5 font-semibold text-slate-800">${escapeHTML(r.member)}</td>
+                        <td class="px-3 py-2.5 text-right font-bold text-emerald-700">${formatINR(r.amount)}</td>
+                        <td class="px-3 py-2.5 text-slate-500">${escapeHTML(r.remark || '-')}</td>
+                        <td class="px-3 py-2.5 text-center no-print">
+                            <button onclick="editSalaryFee('${r.id}')" class="text-blue-600 hover:text-blue-800 p-1.5"><i class="fa-solid fa-pen-to-square"></i></button>
+                            <button onclick="askDelete('mylan_salary_fee', '${r.id}', 'salaryFees')" class="text-rose-500 hover:text-rose-700 p-1.5"><i class="fa-solid fa-trash-can"></i></button>
+                        </td>
+                    </tr>
+                `).join('');
+
+            renderWorkersDirectory();
+        };
+
+        // ---- CSV EXPORT ----
+        window.exportAllToCSV = function() {
+            const rows = [['प्रकार', 'तारीख', 'सदस्य', 'तपशील / नाव / नंबर', 'रक्कम (₹)', 'रिमार्क']];
+            state.expenses.forEach(r => rows.push(['युनियन खर्च', r.date, r.member, r.details, r.amount, r.remark || '']));
+            state.fds.forEach(r => rows.push(['फिक्स डिपॉझिट', r.date, r.member, `${r.fdNumber} (परिपक्वता: ${r.maturityDate})`, r.amount, r.remark || '']));
+            state.lawyers.forEach(r => rows.push(['वकील फी', r.date, r.member, `${r.lawyerName} (${r.year})`, r.amount, r.remark || '']));
+            state.retired.forEach(r => rows.push(['निवृत्त कामगार', r.date, r.member, r.workerName, r.amount, r.remark || '']));
+            state.salaryFees.forEach(r => rows.push(['पगार युनियन फी', r.date, r.member, MONTHS[(r.month || 1) - 1] || '', r.amount, r.remark || '']));
+
+            const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Mylan_Union_Report_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('CSV रिपोर्ट डाउनलोड झाला!');
+        };
+
+        // Boot App
+        initUI();
+        initFirebase();
+    </script>
+</body>
+</html>
